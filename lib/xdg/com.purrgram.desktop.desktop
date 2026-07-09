@@ -1,0 +1,22 @@
+[Desktop Entry]
+Name=PurrGram Desktop
+Comment=Desktop version of PurrGram - ToS breaking Telegram client
+TryExec=PurrGram
+Exec=env DESKTOPINTEGRATION=1 PurrGram -- %U
+Icon=com.purrgram.desktop
+Terminal=false
+StartupWMClass=PurrGram
+Type=Application
+Categories=Chat;Network;InstantMessaging;Qt;
+MimeType=x-scheme-handler/tg;x-scheme-handler/tonsite;
+Keywords=tg;chat;im;messaging;messenger;sms;telegram;tdesktop;
+Actions=quit;
+DBusActivatable=true
+SingleMainWindow=true
+X-GNOME-UsesNotifications=true
+X-GNOME-SingleWindow=true
+
+[Desktop Action quit]
+Exec=PurrGram -quit
+Name=Quit PurrGram
+Icon=application-exit

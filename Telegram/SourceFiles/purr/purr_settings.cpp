@@ -678,6 +678,30 @@ void PurrSettings::setDisableOpenLinkWarning(bool val) {
 	save();
 }
 
+void PurrSettings::setSecretRedactorEnabled(bool val) {
+	if (_secretRedactorEnabled.current() == val) return;
+	_secretRedactorEnabled = val;
+	save();
+}
+
+void PurrSettings::setSecretRedactorDisabledGlobally(bool val) {
+	if (_secretRedactorDisabledGlobally.current() == val) return;
+	_secretRedactorDisabledGlobally = val;
+	save();
+}
+
+void PurrSettings::addSecretRedactorDisabledPeer(int64 peerId) {
+	if (_secretRedactorDisabledPeers.contains(peerId)) return;
+	_secretRedactorDisabledPeers.insert(peerId);
+	save();
+}
+
+void PurrSettings::removeSecretRedactorDisabledPeer(int64 peerId) {
+	if (!_secretRedactorDisabledPeers.contains(peerId)) return;
+	_secretRedactorDisabledPeers.erase(peerId);
+	save();
+}
+
 void PurrSettings::setIncreaseWebviewHeight(bool val) {
 	if (_increaseWebviewHeight.current() == val) return;
 	_increaseWebviewHeight = val;
@@ -1111,6 +1135,9 @@ void to_json(nlohmann::json &j, const PurrSettings &s) {
 		{"hideSimilarChannels", s._hideSimilarChannels.current()},
 		{"messageBubbleRadius", s._messageBubbleRadius.current()},
 		{"disableOpenLinkWarning", s._disableOpenLinkWarning.current()},
+		{"secretRedactorEnabled", s._secretRedactorEnabled.current()},
+		{"secretRedactorDisabledGlobally", s._secretRedactorDisabledGlobally.current()},
+		{"secretRedactorDisabledPeers", s._secretRedactorDisabledPeers},
 		{"wideMultiplier", s._wideMultiplier.current()},
 		{"spoofWebviewAsAndroid", s._spoofWebviewAsAndroid.current()},
 		{"increaseWebviewHeight", s._increaseWebviewHeight.current()},
@@ -1213,6 +1240,16 @@ void from_json(const nlohmann::json &j, PurrSettings &s) {
 	s._hideSimilarChannels = j.value("hideSimilarChannels", defaults._hideSimilarChannels.current());
 	s._messageBubbleRadius = j.value("messageBubbleRadius", defaults._messageBubbleRadius.current());
 	s._disableOpenLinkWarning = j.value("disableOpenLinkWarning", defaults._disableOpenLinkWarning.current());
+	s._secretRedactorEnabled = j.value("secretRedactorEnabled", defaults._secretRedactorEnabled.current());
+	s._secretRedactorDisabledGlobally = j.value("secretRedactorDisabledGlobally", defaults._secretRedactorDisabledGlobally.current());
+	if (j.contains("secretRedactorDisabledPeers") && j["secretRedactorDisabledPeers"].is_array()) {
+		s._secretRedactorDisabledPeers.clear();
+		for (const auto &id : j["secretRedactorDisabledPeers"]) {
+			if (id.is_number_integer()) {
+				s._secretRedactorDisabledPeers.insert(id.get<int64>());
+			}
+		}
+	}
 	s._wideMultiplier = j.value("wideMultiplier", defaults._wideMultiplier.current());
 	s._spoofWebviewAsAndroid = j.value("spoofWebviewAsAndroid", defaults._spoofWebviewAsAndroid.current());
 	s._increaseWebviewHeight = j.value("increaseWebviewHeight", defaults._increaseWebviewHeight.current());

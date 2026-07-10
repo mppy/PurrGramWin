@@ -289,6 +289,9 @@ public:
 	[[nodiscard]] bool hideSimilarChannels() const { return _hideSimilarChannels.current(); }
 	[[nodiscard]] int messageBubbleRadius() const { return _messageBubbleRadius.current(); }
 	[[nodiscard]] bool disableOpenLinkWarning() const { return _disableOpenLinkWarning.current(); }
+	[[nodiscard]] bool secretRedactorEnabled() const { return _secretRedactorEnabled.current(); }
+	[[nodiscard]] bool secretRedactorDisabledGlobally() const { return _secretRedactorDisabledGlobally.current(); }
+	[[nodiscard]] const std::unordered_set<int64> &secretRedactorDisabledPeers() const { return _secretRedactorDisabledPeers; }
 	[[nodiscard]] double wideMultiplier() const { return _wideMultiplier.current(); }
 	[[nodiscard]] bool spoofWebviewAsAndroid() const { return _spoofWebviewAsAndroid.current(); }
 	[[nodiscard]] bool increaseWebviewHeight() const { return _increaseWebviewHeight.current(); }
@@ -373,6 +376,10 @@ public:
 	void setHideSimilarChannels(bool val);
 	void setMessageBubbleRadius(int val);
 	void setDisableOpenLinkWarning(bool val);
+	void setSecretRedactorEnabled(bool val);
+	void setSecretRedactorDisabledGlobally(bool val);
+	void addSecretRedactorDisabledPeer(int64 peerId);
+	void removeSecretRedactorDisabledPeer(int64 peerId);
 	void setWideMultiplier(double val);
 	void setSpoofWebviewAsAndroid(bool val);
 	void setIncreaseWebviewHeight(bool val);
@@ -474,6 +481,8 @@ public:
 	[[nodiscard]] rpl::producer<int> messageBubbleRadiusValue() const { return _messageBubbleRadius.value(); }
 	[[nodiscard]] rpl::producer<int> messageBubbleRadiusChanges() const { return _messageBubbleRadius.changes(); }
 	[[nodiscard]] rpl::producer<bool> disableOpenLinkWarningValue() const { return _disableOpenLinkWarning.value(); }
+	[[nodiscard]] rpl::producer<bool> secretRedactorEnabledValue() const { return _secretRedactorEnabled.value(); }
+	[[nodiscard]] rpl::producer<bool> secretRedactorDisabledGloballyValue() const { return _secretRedactorDisabledGlobally.value(); }
 	[[nodiscard]] rpl::producer<bool> disableOpenLinkWarningChanges() const { return _disableOpenLinkWarning.changes(); }
 	[[nodiscard]] rpl::producer<double> wideMultiplierValue() const { return _wideMultiplier.value(); }
 	[[nodiscard]] rpl::producer<double> wideMultiplierChanges() const { return _wideMultiplier.changes(); }
@@ -640,6 +649,9 @@ private:
 	rpl::variable<bool> _hideSimilarChannels = false;
 	rpl::variable<int> _messageBubbleRadius = 16;
 	rpl::variable<bool> _disableOpenLinkWarning = false;
+	rpl::variable<bool> _secretRedactorEnabled = true;
+	rpl::variable<bool> _secretRedactorDisabledGlobally = false;
+	std::unordered_set<int64> _secretRedactorDisabledPeers;
 	rpl::variable<double> _wideMultiplier = 1.0;
 	rpl::variable<bool> _spoofWebviewAsAndroid = false;
 	rpl::variable<bool> _increaseWebviewHeight = false;

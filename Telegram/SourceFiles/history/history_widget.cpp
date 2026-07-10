@@ -104,6 +104,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_drag_area.h"
 #include "history/history_inner_widget.h"
 #include "purr/features/message_shot/message_shot.h"
+#include "purr/features/secret_redactor/purr_secret_redactor.h"
+#include "purr/purr_settings.h"
+#include "ui/layers/generic_box.h"
+#include "styles/style_boxes.h"
+#include "styles/style_layers.h"
 #include "history/history_item_components.h"
 #include "history/history_streamed_drafts.h"
 #include "history/history_unread_things.h"
@@ -5130,6 +5135,60 @@ void HistoryWidget::sendTextWithTags(
 		Fn<void()> done) {
 	if (!options.scheduled) {
 		_cornerButtons.clearReplyReturns();
+	}
+
+	// PurrGram: Secret Redactor — scan for sensitive content before sending
+	if (!options.scheduled && _peer && !textWithTags.text.isEmpty()) {
+		const auto &settings = PurrSettings::getInstance();
+		if (settings.secretRedactorEnabled()
+			&& !PurrSecretRedactor::isDisabledForPeer(_peer->id)) {
+			const auto findings = PurrSecretRedactor::scanText(textWithTags.text);
+			if (!findings.isEmpty()) {
+				const auto peerId = _peer->id;
+				const auto peerName = _peer->shortName();
+				const auto textCopy = textWithTags;
+				const auto useWebPage = useWebPageDraft;
+				const auto opts = options;
+				const auto doneCallback = done;
+				controller()->show(Box([=](not_null<Ui::GenericBox*> box) {
+					box->setTitle(rpl::single(u"⚠️ Sensitive content detected"_q));
+					auto content = u"PurrGram detected what looks like sensitive content in your message:\n\n• "_q
+						+ findings.join(u"\n• "_q)
+						+ u"\n\nAre you sure you want to send this? Leaking this information could cause financial loss or compromise your accounts."_q;
+					box->addRow(object_ptr<Ui::FlatLabel>(
+						box,
+						rpl::single(content),
+						st::boxLabel));
+					const auto dontAsk = box->addRow(
+						object_ptr<Ui::Checkbox>(
+							box,
+							u"Don't ask again in "_q + peerName,
+							false,
+							st::defaultBoxCheckbox));
+					box->addButton(
+						rpl::single(u"Cancel"_q),
+						[=] { box->closeBox(); });
+					box->addButton(
+						rpl::single(u"Send anyway"_q),
+						[=] {
+							if (dontAsk->checked()) {
+								PurrSecretRedactor::setDisabledForPeer(
+									peerId,
+									true);
+							}
+							box->closeBox();
+							// Re-enter this function with the same args,
+							// bypassing the redactor (disabled for peer now)
+							sendTextWithTags(
+								textCopy,
+								useWebPage,
+								opts,
+								doneCallback);
+						});
+				}));
+				return;
+			}
+		}
 	}
 
 	auto message = Api::MessageToSend(prepareSendAction(options));

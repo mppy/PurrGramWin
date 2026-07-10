@@ -49,8 +49,13 @@ void AddRepeatMessageAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item, Hi
 void AddReadUntilAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item);
 void AddBurnAction(not_null<Ui::PopupMenu*> menu, HistoryItem *item);
 void AddCreateFilterAction(not_null<Ui::PopupMenu*> menu,
-						   not_null<Window::SessionController*> controller,
-						   HistoryItem *item,
-						   const QString &selectedText);
+			   not_null<Window::SessionController*> controller,
+			   HistoryItem *item,
+			   const QString &selectedText);
+
+void AddLinkExtractorAction(not_null<Ui::PopupMenu*> menu,
+						 not_null<Window::SessionController*> controller,
+						 HistoryItem *item,
+						 const QString &selectedText);
 
 }

@@ -19,6 +19,7 @@
 | PURR-MENU-msg | Message context menu (4 actions) | ✅ | Edit history, Hide, User msg, Details → history_inner_widget.cpp |
 | PURR-MENU-peer | Peer context menu (4 actions) | ✅ | Jump, Open channel, Shadow ban, Delete own → fillHistoryActions |
 | SETTINGS-MIG | Settings version migration | ✅ | kCurrentSettingsVersion=1, auto-migrate saveForBots + 4 context menu visibility |
+| SECRET-RED | Secret Redactor (Phase 1.5) | ✅ | Detect seed phrase, EVM/Solana privkey, API keys, phone. Dialog + "Don't ask again in {peer}" |
 
 ---
 

@@ -5132,13 +5132,14 @@ void HistoryWidget::sendTextWithTags(
 		TextWithTags textWithTags,
 		bool useWebPageDraft,
 		Api::SendOptions options,
-		Fn<void()> done) {
+		Fn<void()> done,
+		bool skipRedactor) {
 	if (!options.scheduled) {
 		_cornerButtons.clearReplyReturns();
 	}
 
 	// PurrGram: Secret Redactor — scan for sensitive content before sending
-	if (!options.scheduled && _peer && !textWithTags.text.isEmpty()) {
+	if (!skipRedactor && !options.scheduled && _peer && !textWithTags.text.isEmpty()) {
 		const auto &settings = PurrSettings::getInstance();
 		if (settings.secretRedactorEnabled()
 			&& !PurrSecretRedactor::isDisabledForPeer(_peer->id)) {
@@ -5177,13 +5178,15 @@ void HistoryWidget::sendTextWithTags(
 									true);
 							}
 							box->closeBox();
-							// Re-enter this function with the same args,
-							// bypassing the redactor (disabled for peer now)
+							// Re-enter with skipRedactor=true so we bypass
+							// the scan this one time (whether or not the
+							// "don't ask again" checkbox was ticked).
 							sendTextWithTags(
 								textCopy,
 								useWebPage,
 								opts,
-								doneCallback);
+								doneCallback,
+								true);
 						});
 				}));
 				return;

@@ -3714,6 +3714,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 		PurrUi::AddHideMessageAction(_menu, purrItem);
 		PurrUi::AddUserMessagesAction(_menu, purrItem);
 		PurrUi::AddMessageDetailsAction(_menu, purrItem);
+		PurrUi::AddLinkExtractorAction(
+			_menu,
+			_controller,
+			purrItem,
+			getSelectedText().rich.text);
 	}
 	using namespace HistoryView::Reactions;
 	const auto desiredPosition = e->globalPos();

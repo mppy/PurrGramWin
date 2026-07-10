@@ -15,7 +15,16 @@
 #include "purr/data/messages_storage.h"
 #include "purr/features/filters/filters_controller.h"
 #include "purr/features/forward/purr_forward.h"
+#include "purr/features/link_extractor/purr_link_extractor.h"
 #include "purr/ui/context_menu/menu_item_subtext.h"
+#include "ui/layers/generic_box.h"
+#include "ui/widgets/labels.h"
+#include "ui/widgets/buttons.h"
+#include "styles/style_layers.h"
+#include "styles/style_boxes.h"
+
+#include <QGuiApplication>
+#include <QClipboard>
 #include "purr/ui/message_history/history_section.h"
 #include "purr/ui/settings/filters/edit_filter.h"
 #include "purr/ui/settings/filters/settings_filters_list.h"
@@ -946,6 +955,107 @@ void AddCreateFilterAction(not_null<Ui::PopupMenu*> menu,
 			controller->show(Settings::RegexEditBox(&filter, {}, getDialogIdFromPeer(item->history()->peer), true));
 		},
 		&st::menuIconAddToFolder);
+}
+
+namespace {
+
+void CopyToClipboard(const QString &text) {
+	QGuiApplication::clipboard()->setText(text);
+}
+
+void ShowToast(not_null<Window::SessionController*> controller, const QString &text) {
+	controller->showToast(text, 2000);
+}
+
+void AddSectionToBox(
+		not_null<Ui::GenericBox*> box,
+		not_null<Window::SessionController*> controller,
+		const QString &title,
+		const QStringList &items) {
+	if (items.isEmpty()) {
+		return;
+	}
+	auto header = object_ptr<Ui::FlatLabel>(
+		box,
+		title + u" ("_q + QString::number(items.size()) + u")"_q,
+		st::boxDividerLabel);
+	box->addRow(std::move(header));
+	for (const auto &item : items) {
+		auto label = object_ptr<Ui::FlatLabel>(
+			box,
+			item,
+			st::boxLabel);
+		label->setSelectable(true);
+		label->setDoubleClickSelectsParagraph(true);
+		label->setBreakEverywhere(true);
+		box->addRow(std::move(label));
+	}
+	box->addRow(object_ptr<Ui::BoxContentDivider>(box));
+}
+
+} // namespace
+
+void AddLinkExtractorAction(not_null<Ui::PopupMenu*> menu,
+						 not_null<Window::SessionController*> controller,
+						 HistoryItem *item,
+						 const QString &selectedText) {
+	if (!item) {
+		return;
+	}
+
+	// Use selected text if available, otherwise full message text
+	const auto text = !selectedText.isEmpty()
+		? selectedText
+		: item->originalText().text;
+
+	if (text.trimmed().isEmpty()) {
+		return;
+	}
+
+	// Quick check — skip if clearly no links (avoid menu clutter)
+	const auto preCheck = PurrLinkExtractor::extract(text);
+	if (preCheck.isEmpty()) {
+		return;
+	}
+
+	menu->addAction(
+		tr::purr_LinkExtractorMenuText(tr::now),
+		[=]() mutable {
+			const auto links = PurrLinkExtractor::extract(text);
+			if (links.isEmpty()) {
+				ShowToast(controller, tr::purr_LinkExtractorEmpty(tr::now));
+				return;
+			}
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setTitle(tr::purr_LinkExtractorTitle());
+				box->setCloseByOutsideClick(true);
+
+				// Total count at top
+				box->addRow(object_ptr<Ui::FlatLabel>(
+					box,
+					u"Total: "_q + QString::number(links.totalCount()) + u" items"_q,
+					st::boxDividerLabel));
+
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionUrls(tr::now), links.urls);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionEmails(tr::now), links.emails);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionEvm(tr::now), links.evmAddresses);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionSolana(tr::now), links.solanaAddresses);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionTxHashes(tr::now), links.txHashes);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionSolTx(tr::now), links.solTxSignatures);
+				AddSectionToBox(box, controller, tr::purr_LinkExtractorSectionPhones(tr::now), links.phoneNumbers);
+
+				box->addButton(
+					tr::purr_LinkExtractorCopyAll(),
+					[=] {
+						const auto all = PurrLinkExtractor::formatForClipboard(links);
+						CopyToClipboard(all);
+						ShowToast(controller, tr::purr_LinkExtractorCopied(tr::now));
+						box->closeBox();
+					});
+				box->addButton(tr::lng_close(), [=] { box->closeBox(); });
+			}));
+		},
+		&st::menuIconLinks);
 }
 
 } // namespace PurrUi

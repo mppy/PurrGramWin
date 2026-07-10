@@ -220,6 +220,8 @@ set(purrgram_files
     purr/features/forward/purr_sync.h
     purr/features/secret_redactor/purr_secret_redactor.cpp
     purr/features/secret_redactor/purr_secret_redactor.h
+    purr/features/link_extractor/purr_link_extractor.cpp
+    purr/features/link_extractor/purr_link_extractor.h
     purr/features/translator/purr_translator.cpp
     purr/features/translator/purr_translator.h
     purr/features/translator/purr_translate_provider.cpp

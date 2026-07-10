@@ -8732,4 +8732,18 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 "purr_UpdatePurrGram" = "Update PurrGram";
 "purr_UtilityRestartRequired" = "The app will close in 5 seconds.";
 
+"purr_LinkExtractorMenuText" = "Extract Links";
+"purr_LinkExtractorTitle" = "Extracted Links";
+"purr_LinkExtractorEmpty" = "No links, addresses, or phone numbers found in this message.";
+"purr_LinkExtractorCopyAll" = "Copy All";
+"purr_LinkExtractorCopySection" = "Copy {section}";
+"purr_LinkExtractorSectionUrls" = "URLs";
+"purr_LinkExtractorSectionEmails" = "Emails";
+"purr_LinkExtractorSectionEvm" = "EVM Addresses";
+"purr_LinkExtractorSectionSolana" = "Solana Addresses";
+"purr_LinkExtractorSectionTxHashes" = "EVM Tx Hashes";
+"purr_LinkExtractorSectionSolTx" = "Solana Tx Signatures";
+"purr_LinkExtractorSectionPhones" = "Phone Numbers";
+"purr_LinkExtractorCopied" = "Copied to clipboard.";
+
 // Keys finished

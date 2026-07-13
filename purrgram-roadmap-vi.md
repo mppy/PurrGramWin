@@ -158,11 +158,21 @@ if (loaded.version < kPurrSettingsVersion) {
 
 **Khó:** Thấp — regex + URL scheme.
 
-### 1.4 PnL Calculator
+### 1.4 Trade Calculator
 
-**Cơ chế:** Popup `QDialog` với fields: entry price, exit price, quantity, fees. Tính ROI, PnL. Lưu history vào local DB.
+**Scope đã chốt:** Local-only; không API key, không kết nối sàn trong phase này. Exchange/Bot/Mini App deferred tới sau khi hoàn tất toàn bộ roadmap hiện tại.
 
-**Khó:** Thấp — form UI.
+**Kiến trúc:** Core pure C++ có automated tests; UI không tự chứa công thức. Presets config-driven và mọi tham số đều editable.
+
+**Tính năng:**
+- PnL: long/short, entry/exit, quantity + order value, leverage, fees, funding, slippage, gross/net PnL, ROI, break-even.
+- Risk: account balance, risk %, SL/TP, position sizing, loss/profit target, risk/reward.
+- Liquidation: isolated estimate + added margin + maintenance margin; cross/portfolio hiện warning thay vì số giả chính xác.
+- Presets: Generic, Variational Omni, Hyperliquid, Binance Futures, Bybit, OKX.
+
+**Plan:** `docs/plans/2026-07-13-trade-calculator.md`
+
+**Khó:** Trung bình — formulas test-first + reactive Qt UI.
 
 ### 1.5 Secret Redactor
 

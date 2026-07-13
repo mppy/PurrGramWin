@@ -3719,6 +3719,11 @@ void HistoryInner::showContextMenu(QContextMenuEvent *e, bool showFromTouch) {
 			_controller,
 			purrItem,
 			getSelectedText().rich.text);
+		PurrUi::AddStacktraceAction(
+			_menu,
+			_controller,
+			purrItem,
+			getSelectedText().rich.text);
 	}
 	using namespace HistoryView::Reactions;
 	const auto desiredPosition = e->globalPos();

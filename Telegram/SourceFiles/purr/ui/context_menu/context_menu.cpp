@@ -16,6 +16,7 @@
 #include "purr/features/filters/filters_controller.h"
 #include "purr/features/forward/purr_forward.h"
 #include "purr/features/link_extractor/purr_link_extractor.h"
+#include "purr/features/stacktrace_detector/purr_stacktrace_detector.h"
 #include "purr/ui/context_menu/menu_item_subtext.h"
 #include "ui/layers/generic_box.h"
 #include "ui/widgets/labels.h"
@@ -1056,6 +1057,68 @@ void AddLinkExtractorAction(not_null<Ui::PopupMenu*> menu,
 			}));
 		},
 		&st::menuIconLinks);
+}
+
+void AddStacktraceAction(not_null<Ui::PopupMenu*> menu,
+					   not_null<Window::SessionController*> controller,
+					   HistoryItem *item,
+					   const QString &selectedText) {
+	if (!item) {
+		return;
+	}
+	const auto text = !selectedText.isEmpty()
+		? selectedText
+		: item->originalText().text;
+	if (text.trimmed().isEmpty()) {
+		return;
+	}
+	const auto matches = PurrStacktraceDetector::detect(text);
+	if (matches.isEmpty()) {
+		return;
+	}
+	// If single match: direct action. If multiple: submenu.
+	if (matches.size() == 1) {
+		const auto &m = matches.first();
+		const auto filePath = m.filePath;
+		const auto line = m.line;
+		const auto label = u"Open in IDE: "_q + m.fileName + u":"_q + QString::number(line);
+		menu->addAction(
+			label,
+			[=] {
+				const auto root = PurrSettings::getInstance().workspaceRoot();
+				const auto result = PurrStacktraceDetector::openMatch(filePath, line, root);
+				if (result.isEmpty()) {
+					controller->showToast(u"Could not open file"_q, 2000);
+				} else if (result == u"Clipboard"_q) {
+					controller->showToast(u"Copied! Paste in IDE Quick Open (Ctrl+P)"_q, 3000);
+				} else {
+					controller->showToast(u"Opened in "_q + result, 2000);
+				}
+			},
+			&st::menuIconSearch);
+		return;
+	}
+	// Multiple matches → submenu
+	const auto action = menu->addAction(
+		u"Open in IDE (%1)"_q.arg(matches.size()),
+		Fn<void()>(),
+		&st::menuIconSearch);
+	const auto submenu = menu->ensureSubmenu(action, st::popupMenuWithIcons);
+	for (const auto &m : matches) {
+		const auto filePath = m.filePath;
+		const auto line = m.line;
+		const auto label = m.fileName + u":"_q + QString::number(line);
+		submenu->addAction(
+			label,
+			[=] {
+				const auto ide = PurrStacktraceDetector::openInDefaultIde(filePath, line);
+				if (ide.isEmpty()) {
+					controller->showToast(u"No IDE found"_q, 2000);
+				} else {
+					controller->showToast(u"Opened in "_q + ide, 2000);
+				}
+			});
+	}
 }
 
 } // namespace PurrUi

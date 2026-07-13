@@ -304,6 +304,7 @@ public:
 	[[nodiscard]] bool showGroupReactions() const { return _showGroupReactions.current(); }
 	[[nodiscard]] bool showPrivateChatReactions() const { return _showPrivateChatReactions.current(); }
 	[[nodiscard]] const QString &appIcon() const { return _appIcon.current(); }
+	[[nodiscard]] QString workspaceRoot() const { return _workspaceRoot.current(); }
 	[[nodiscard]] bool simpleQuotesAndReplies() const { return _simpleQuotesAndReplies.current(); }
 	[[nodiscard]] bool hideFastShare() const { return _hideFastShare.current(); }
 	[[nodiscard]] bool replaceBottomInfoWithIcons() const { return _replaceBottomInfoWithIcons.current(); }
@@ -392,6 +393,7 @@ public:
 	void setShowGroupReactions(bool val);
 	void setShowPrivateChatReactions(bool val);
 	void setAppIcon(const QString &val);
+	void setWorkspaceRoot(const QString &val);
 	void setSimpleQuotesAndReplies(bool val);
 	void setHideFastShare(bool val);
 	void setReplaceBottomInfoWithIcons(bool val);
@@ -509,6 +511,7 @@ public:
 	[[nodiscard]] rpl::producer<QString> appIconValue() const { return _appIcon.value(); }
 	[[nodiscard]] rpl::producer<QString> appIconChanges() const { return _appIcon.changes(); }
 	[[nodiscard]] rpl::producer<bool> simpleQuotesAndRepliesValue() const { return _simpleQuotesAndReplies.value(); }
+	[[nodiscard]] rpl::producer<QString> workspaceRootValue() const { return _workspaceRoot.value(); }
 	[[nodiscard]] rpl::producer<bool> simpleQuotesAndRepliesChanges() const { return _simpleQuotesAndReplies.changes(); }
 	[[nodiscard]] rpl::producer<bool> hideFastShareValue() const { return _hideFastShare.value(); }
 	[[nodiscard]] rpl::producer<bool> hideFastShareChanges() const { return _hideFastShare.changes(); }
@@ -665,6 +668,7 @@ private:
 	rpl::variable<bool> _showPrivateChatReactions = true;
 	rpl::variable<QString> _appIcon;
 	rpl::variable<bool> _simpleQuotesAndReplies = false;
+	rpl::variable<QString> _workspaceRoot;
 	rpl::variable<bool> _hideFastShare = false;
 	rpl::variable<bool> _replaceBottomInfoWithIcons = true;
 	rpl::variable<QString> _deletedMark = QString::fromUtf8("🧹");

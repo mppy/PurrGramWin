@@ -20,8 +20,14 @@
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 #include "ui/boxes/single_choice_box.h"
+#include "ui/layers/generic_box.h"
 #include "ui/toast/toast.h"
 #include "ui/widgets/buttons.h"
+#include "ui/widgets/fields/input_field.h"
+#include "styles/style_layers.h"
+
+#include <QDir>
+#include <QFileDialog>
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
@@ -154,6 +160,61 @@ void BuildShowPeerId(SectionBuilder &builder) {
 	});
 }
 
+void BuildWorkspaceRoot(SectionBuilder &builder) {
+	const auto controller = builder.controller();
+	auto currentValue = PurrSettings::getInstance().workspaceRootValue()
+		| rpl::map([](const QString &path) {
+			return path.isEmpty() ? u"Not set"_q : path;
+		});
+
+	builder.addButton({
+		.id = u"purr/workspaceRoot"_q,
+		.title = rpl::single(u"Developer Workspace Root"_q),
+		.st = &st::settingsButtonNoIcon,
+		.label = std::move(currentValue),
+		.onClick = [=] {
+			const auto current = PurrSettings::getInstance().workspaceRoot();
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setTitle(rpl::single(u"Developer Workspace Root"_q));
+				box->addRow(object_ptr<Ui::FlatLabel>(
+					box,
+					rpl::single(
+						u"Set the source folder for Stacktrace Detector. "_q
+							u"Relative paths such as main.cpp:42 will be found here."_q),
+					st::boxLabel));
+				const auto field = box->addRow(object_ptr<Ui::InputField>(
+					box,
+					st::defaultInputField,
+					Ui::InputField::Mode::NoNewlines,
+					rpl::single(u"Source folder"_q),
+					current));
+				box->setFocusCallback([=] { field->setFocusFast(); });
+				box->addLeftButton(rpl::single(u"Browse"_q), [=] {
+					const auto initial = field->getLastText().trimmed();
+					const auto selected = QFileDialog::getExistingDirectory(
+						box,
+						u"Choose workspace root"_q,
+						initial.isEmpty() ? QDir::homePath() : initial);
+					if (!selected.isEmpty()) {
+						field->setText(QDir::toNativeSeparators(selected));
+					}
+				});
+				box->addButton(tr::lng_settings_save(), [=] {
+					const auto raw = field->getLastText().trimmed();
+					if (!raw.isEmpty() && !QDir(raw).exists()) {
+						field->showError();
+						return;
+					}
+					PurrSettings::getInstance().setWorkspaceRoot(
+						raw.isEmpty() ? QString() : QDir::toNativeSeparators(raw));
+					box->closeBox();
+				});
+				box->addButton(tr::lng_cancel(), [=] { box->closeBox(); });
+			}));
+		},
+	});
+}
+
 void BuildQoLToggles(SectionBuilder &builder, PurrSectionBuilder &purr) {
 	auto *settings = &PurrSettings::getInstance();
 
@@ -244,6 +305,10 @@ void BuildQoLToggles(SectionBuilder &builder, PurrSectionBuilder &purr) {
 	});
 
 	BuildShowPeerId(builder);
+
+	purr.addSectionDivider();
+	builder.addSubsectionTitle(rpl::single(u"Developer Tools"_q));
+	BuildWorkspaceRoot(builder);
 
 	purr.addSectionDivider();
 

@@ -764,6 +764,12 @@ void PurrSettings::setAppIcon(const QString &val) {
 	save();
 }
 
+void PurrSettings::setWorkspaceRoot(const QString &val) {
+	if (_workspaceRoot.current() == val) return;
+	_workspaceRoot = val;
+	save();
+}
+
 void PurrSettings::setSimpleQuotesAndReplies(bool val) {
 	if (_simpleQuotesAndReplies.current() == val) return;
 	_simpleQuotesAndReplies = val;
@@ -1150,6 +1156,7 @@ void to_json(nlohmann::json &j, const PurrSettings &s) {
 		{"showGroupReactions", s._showGroupReactions.current()},
 		{"showPrivateChatReactions", s._showPrivateChatReactions.current()},
 		{"appIcon", s._appIcon.current()},
+		{"workspaceRoot", s._workspaceRoot.current()},
 		{"simpleQuotesAndReplies", s._simpleQuotesAndReplies.current()},
 		{"hideFastShare", s._hideFastShare.current()},
 		{"replaceBottomInfoWithIcons", s._replaceBottomInfoWithIcons.current()},
@@ -1262,6 +1269,7 @@ void from_json(const nlohmann::json &j, PurrSettings &s) {
 	s._showGroupReactions = j.value("showGroupReactions", defaults._showGroupReactions.current());
 	s._showPrivateChatReactions = j.value("showPrivateChatReactions", defaults._showPrivateChatReactions.current());
 	s._appIcon = j.value("appIcon", defaults._appIcon.current());
+	s._workspaceRoot = j.value("workspaceRoot", defaults._workspaceRoot.current());
 	s._simpleQuotesAndReplies = j.value("simpleQuotesAndReplies", defaults._simpleQuotesAndReplies.current());
 	s._hideFastShare = j.value("hideFastShare", defaults._hideFastShare.current());
 	s._replaceBottomInfoWithIcons = j.value("replaceBottomInfoWithIcons", defaults._replaceBottomInfoWithIcons.current());

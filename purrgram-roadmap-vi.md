@@ -21,6 +21,7 @@
 | SETTINGS-MIG | Settings version migration | ✅ | kCurrentSettingsVersion=1, auto-migrate saveForBots + 4 context menu visibility |
 | SECRET-RED | Secret Redactor (Phase 1.5) | ✅ | Detect seed phrase, EVM/Solana privkey, API keys, phone. Dialog + "Don't ask again in {peer}" |
 | LINK-EXT   | Link Extractor (Phase 1.1)   | ✅ | Extract URLs/emails/EVM+Solana addresses/tx hashes/phones. Context menu "Extract Links" + Copy All |
+| STACKTRACE | Stacktrace Detector (Phase 1.3) | ✅ | Detect `file.ext:line`; workspace-root search + IDE open; clipboard fallback |
 
 ---
 
